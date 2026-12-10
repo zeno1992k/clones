@@ -1,0 +1,5 @@
+logs/
+/references/
+.env
+.env.*
+!.env.example
