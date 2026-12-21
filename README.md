@@ -1,29 +1,51 @@
 # clones
 
-클론 코딩 프로젝트를 모아 관리하는 포트폴리오 저장소입니다.
+프로젝트마다 포트 다섯 개를 연속으로 사용합니다. 포트 끝자리 `0`부터 `4`까지는 Vanilla, React, Vue, Next.js, 백엔드 순서입니다.
 
-## 커밋 규칙
+## discord
 
-[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) 형식인 `type(scope): description`을 사용합니다. `scope`는 선택 사항이며, 특정 프로젝트에만 해당하는 변경에는 프로젝트 폴더명을 사용합니다.
+- Vanilla [http://127.0.0.1:3100/](http://127.0.0.1:3100/)
+- React [http://127.0.0.1:3101/](http://127.0.0.1:3101/)
+- Vue [http://127.0.0.1:3102/](http://127.0.0.1:3102/)
+- Next.js [http://127.0.0.1:3103/](http://127.0.0.1:3103/)
+- 백엔드 [http://127.0.0.1:3104/](http://127.0.0.1:3104/)
 
-| 타입 | 영어 원어와 뜻 | 사용 시점 |
-| --- | --- | --- |
-| `feat` | feature (기능) | 검색 필터처럼 새 기능을 추가할 때 |
-| `fix` | fix (수정) | 검색 결과가 누락되는 문제처럼 버그를 수정할 때 |
-| `docs` | documentation (문서) | README나 사용 가이드를 수정할 때 |
-| `refactor` | refactor (코드 구조 개선) | 기능 동작을 유지하면서 중복 코드를 정리하거나 구조를 개선할 때 |
-| `test` | test (테스트) | 테스트 코드를 추가하거나 수정할 때 |
-| `chore` | chore (잡무, 일상적인 관리 작업) | `.gitignore` 정리처럼 저장소를 유지보수할 때 |
-| `style` | style (코드 작성 형식) | 들여쓰기나 줄바꿈처럼 코드 포맷만 바꿀 때 |
-| `perf` | performance (성능) | 불필요한 렌더링을 줄이는 등 성능을 개선할 때 |
-| `build` | build (빌드) | 빌드 도구나 프로젝트 의존성을 변경할 때 |
-| `ci` | continuous integration (지속적 통합) | GitHub Actions에서 자동 빌드·테스트 워크플로를 설정할 때 |
-| `revert` | revert (되돌리기) | 이전 커밋의 변경을 되돌릴 때 |
+## apple
 
-`description`에는 변경 내용을 짧게 적습니다. 한 커밋에는 한 가지 목적을 담습니다.
+- Vanilla [http://127.0.0.1:4100/](http://127.0.0.1:4100/)
+- React [http://127.0.0.1:4101/](http://127.0.0.1:4101/)
+- Vue [http://127.0.0.1:4102/](http://127.0.0.1:4102/)
+- Next.js [http://127.0.0.1:4103/](http://127.0.0.1:4103/)
+- 백엔드 [http://127.0.0.1:4104/](http://127.0.0.1:4104/)
 
-- 기능 추가 `feat(national-library-of-korea): add search filters`
-- 화면 버그 수정 `fix(national-library-of-korea): fix mobile header overflow`
-- 저장소 공통 문서 변경 `docs: expand commit guidelines`
+## grok
 
-하위 호환성을 깨는 변경은 `feat(national-library-of-korea)!: change search response format`처럼 `!`를 붙이거나, 커밋 본문 뒤 `BREAKING CHANGE:` 푸터에 영향을 적습니다.
+- Vanilla [http://127.0.0.1:5100/](http://127.0.0.1:5100/)
+- React [http://127.0.0.1:5101/](http://127.0.0.1:5101/)
+- Vue [http://127.0.0.1:5102/](http://127.0.0.1:5102/)
+- Next.js [http://127.0.0.1:5103/](http://127.0.0.1:5103/)
+- 백엔드 [http://127.0.0.1:5104/](http://127.0.0.1:5104/)
+
+## notion
+
+- Vanilla [http://127.0.0.1:6100/](http://127.0.0.1:6100/)
+- React [http://127.0.0.1:6101/](http://127.0.0.1:6101/)
+- Vue [http://127.0.0.1:6102/](http://127.0.0.1:6102/)
+- Next.js [http://127.0.0.1:6103/](http://127.0.0.1:6103/)
+- 백엔드 [http://127.0.0.1:6104/](http://127.0.0.1:6104/)
+
+## youtube
+
+- Vanilla [http://127.0.0.1:7100/](http://127.0.0.1:7100/)
+- React [http://127.0.0.1:7101/](http://127.0.0.1:7101/)
+- Vue [http://127.0.0.1:7102/](http://127.0.0.1:7102/)
+- Next.js [http://127.0.0.1:7103/](http://127.0.0.1:7103/)
+- 백엔드 [http://127.0.0.1:7104/](http://127.0.0.1:7104/)
+
+## national-library-of-korea
+
+- Vanilla [http://127.0.0.1:8100/](http://127.0.0.1:8100/)
+- React [http://127.0.0.1:8101/](http://127.0.0.1:8101/)
+- Vue [http://127.0.0.1:8102/](http://127.0.0.1:8102/)
+- Next.js [http://127.0.0.1:8103/](http://127.0.0.1:8103/)
+- 백엔드 [http://127.0.0.1:8104/](http://127.0.0.1:8104/)
