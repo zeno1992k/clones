@@ -1,9 +1,7 @@
+docs/
 logs/
 references/
 .env
 .env.*
 !.env.example
-ailog/
-AGENTS.md
-/docs/COMMIT-GUIDE.md
 node_modules/
