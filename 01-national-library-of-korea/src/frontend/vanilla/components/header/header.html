@@ -1,0 +1,85 @@
+<app-header>
+  <!-- 마스트헤드 -->
+  <div id="krds-masthead">
+    <div class="toggle-wrap">
+      <div class="toggle-head">
+        <div class="inner">
+          <span class="nuri-txt">
+            KRDS와 웹 접근성을 학습하는 포트폴리오입니다.
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 헤더 -->
+  <div id="krds-header">
+    <div class="header-in">
+      <div class="header-container">
+        <div class="inner">
+
+          <!-- 상단 유틸리티 -->
+          <div class="header-utility">
+            <ul class="utility-list">
+              <li>
+                <a class="krds-btn small text" href="#">
+                  국립어린이청소년도서관
+                  <i class="svg-icon ico-go" aria-hidden="true"></i>
+                </a>
+              </li>
+              <li>
+                <a class="krds-btn small text" href="#">
+                  국립세종도서관
+                  <i class="svg-icon ico-go" aria-hidden="true"></i>
+                </a>
+              </li>
+              <li>
+                <a class="krds-btn small text" href="/">첫 화면</a>
+              </li>
+              <li>
+                <a class="krds-btn small text" href="#" lang="en">
+                  English
+                  <i class="svg-icon ico-go" aria-hidden="true"></i>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 로고 및 주요 기능 -->
+          <div class="header-branding">
+
+            <!-- 로고 -->
+            <a href="/">
+              <img class="header-logo" src="/assets/images/library-logo-main.png"
+                  alt="도서관 포트폴리오 홈" width="220">
+            </a>
+
+            <!-- 주요 기능 -->
+            <div class="header-actions">
+              <a class="btn-navi sch navi-row" href="#">통합검색</a>
+              <a class="btn-navi login navi-row" href="#">로그인</a>
+              <a class="btn-navi join navi-row" href="#">회원가입</a>
+              <a class="btn-navi navi-row header-basket" href="#">
+                <img src="/assets/icons/library-basket.png" alt="" width="20" height="20">
+                바구니
+              </a>
+
+              <!-- 모바일 전체메뉴 열기 -->
+              <button type="button" class="btn-navi all"
+                      id="mobile-menu-open" aria-haspopup="dialog" aria-controls="mobile-menu">
+                전체메뉴
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- PC 주메뉴 -->
+      <!--# include virtual="/components/navigation/navigation.html" -->
+
+    </div>
+  </div>
+
+  <!--# include virtual="/components/mobile-menu/mobile-menu.html" -->
+</app-header>

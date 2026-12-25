@@ -1,9 +1,0 @@
-services:
-  vanilla:
-    image: nginx:alpine
-    ports:
-      - "127.0.0.1:8100:80"
-    volumes:
-      - ./frontend/vanilla:/usr/share/nginx/html:ro
-      - ./assets:/usr/share/nginx/html/assets:ro
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro      

@@ -1,0 +1,53 @@
+<app-mobile-menu>
+  <dialog id="mobile-menu" class="mobile-menu" aria-labelledby="mobile-menu-heading">
+
+    <!-- Header -->
+    <div class="mobile-menu-header">
+      <h2 id="mobile-menu-heading">전체메뉴</h2>
+
+      <button
+        type="button"
+        id="mobile-menu-close"
+        aria-label="전체메뉴 닫기"
+      >
+        <i class="svg-icon ico-modal-close" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="mobile-menu-body" aria-label="모바일 주메뉴">
+
+      <!-- 1Depth -->
+      <ul class="mobile-menu-list"></ul>
+
+      <!-- 2Depth / 3Depth -->
+      <div class="mobile-menu-content" id="mobile-menu-content">
+
+        <h3 class="mobile-menu-title"></h3>
+
+        <ul class="mobile-submenu"></ul>
+
+      </div>
+
+    </nav>
+
+  </dialog>
+
+  <template id="mobile-main-template">
+    <li>
+      <button type="button" class="mobile-main-trigger"
+              aria-controls="mobile-menu-content" aria-pressed="false"></button>
+    </li>
+  </template>
+
+  <template id="mobile-sub-template">
+    <li>
+      <h4></h4>
+      <ul class="mobile-depth3"></ul>
+    </li>
+  </template>
+
+  <template id="mobile-link-template">
+    <li><a></a></li>
+  </template>
+</app-mobile-menu>

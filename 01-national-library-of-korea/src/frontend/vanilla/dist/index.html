@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>국립중앙도서관 학습용 포트폴리오</title>
+  <meta name="description" content="국립중앙도서관을 참고해 만든 도서관 포트폴리오입니다.">
+  <link rel="stylesheet" href="./main.css">
+  <script src="./main.js" defer=""></script>
+</head>
+<body>
+  <div id="krds-skip-link">
+    <a href="#main-content">본문 바로가기</a>
+  </div>
+
+  <header>
+    <app-header>
+  <!-- 마스트헤드 -->
+  <div id="krds-masthead">
+    <div class="toggle-wrap">
+      <div class="toggle-head">
+        <div class="inner">
+          <span class="nuri-txt">
+            KRDS와 웹 접근성을 학습하는 포트폴리오입니다.
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 헤더 -->
+  <div id="krds-header">
+    <div class="header-in">
+      <div class="header-container">
+        <div class="inner">
+
+          <!-- 상단 유틸리티 -->
+          <div class="header-utility">
+            <ul class="utility-list">
+              <li>
+                <a class="krds-btn small text" href="#">
+                  국립어린이청소년도서관
+                  <i class="svg-icon ico-go" aria-hidden="true"></i>
+                </a>
+              </li>
+              <li>
+                <a class="krds-btn small text" href="#">
+                  국립세종도서관
+                  <i class="svg-icon ico-go" aria-hidden="true"></i>
+                </a>
+              </li>
+              <li>
+                <a class="krds-btn small text" href="./index.html">첫 화면</a>
+              </li>
+              <li>
+                <a class="krds-btn small text" href="#" lang="en">
+                  English
+                  <i class="svg-icon ico-go" aria-hidden="true"></i>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 로고 및 주요 기능 -->
+          <div class="header-branding">
+
+            <!-- 로고 -->
+            <a href="./index.html">
+              <img class="header-logo" src="./assets/images/library-logo-main.png" alt="도서관 포트폴리오 홈" width="220">
+            </a>
+
+            <!-- 주요 기능 -->
+            <div class="header-actions">
+              <a class="btn-navi sch navi-row" href="#">통합검색</a>
+              <a class="btn-navi login navi-row" href="#">로그인</a>
+              <a class="btn-navi join navi-row" href="#">회원가입</a>
+              <a class="btn-navi navi-row header-basket" href="#">
+                <img src="./assets/icons/library-basket.png" alt="" width="20" height="20">
+                바구니
+              </a>
+
+              <!-- 모바일 전체메뉴 열기 -->
+              <button type="button" class="btn-navi all" id="mobile-menu-open" aria-haspopup="dialog" aria-controls="mobile-menu">
+                전체메뉴
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- PC 주메뉴 -->
+      <app-navigation>
+  <nav class="krds-main-menu" aria-label="주메뉴">
+    <div class="inner">
+      <ul class="gnb-menu">
+    <li>
+      <details name="main-menu">
+        <summary class="gnb-main-trigger">자료검색</summary>
+        <div class="submenu-panel">
+          <ul class="header-submenu">
+    <li>
+      <a href="#">소장자료</a>
+    </li>
+  
+    <li>
+      <details name="search-submenu">
+        <summary class="gnb-sub-trigger">Web DB</summary>
+        <ul class="header-depth3">
+    <li>
+      <a href="#">통합검색</a>
+    </li>
+  
+    <li>
+      <a href="#">국외DB</a>
+    </li>
+  
+    <li>
+      <a href="#">국내DB</a>
+    </li>
+  </ul>
+      </details>
+    </li>
+  
+    <li>
+      <a href="#">지식정보 통합검색</a>
+    </li>
+  
+    <li>
+      <a href="#">오아시스(OASIS)</a>
+    </li>
+  
+    <li>
+      <a href="#">OAK국가리포지터리</a>
+    </li>
+  
+    <li>
+      <a href="#">국가서지 LOD</a>
+    </li>
+  
+    <li>
+      <a href="#">국가자료종합목록</a>
+    </li>
+  
+    <li>
+      <a href="#">국가전자도서관</a>
+    </li>
+  
+    <li>
+      <a href="#">한국고문헌종합목록</a>
+    </li>
+  
+    <li>
+      <details name="search-submenu">
+        <summary class="gnb-sub-trigger">근대문학종합목록</summary>
+        <ul class="header-depth3">
+    <li>
+      <a href="#">서비스 소개</a>
+    </li>
+  
+    <li>
+      <a href="#">작가/작품정보</a>
+    </li>
+  
+    <li>
+      <a href="#">자료검색</a>
+    </li>
+  </ul>
+      </details>
+    </li>
+  
+    <li>
+      <a href="#">본문검색 서비스</a>
+    </li>
+  
+    <li>
+      <a href="#">디지털화 자료</a>
+    </li>
+  
+    <li>
+      <a href="#">AI 학습데이터(공유서재)</a>
+    </li>
+  </ul>
+        </div>
+      </details>
+    </li>
+  
+    <li>
+      <details name="main-menu">
+        <summary class="gnb-main-trigger">컬렉션</summary>
+        <div class="submenu-panel">
+          <ul class="header-submenu">
+    <li>
+      <a href="#">신착도서</a>
+    </li>
+  </ul>
+        </div>
+      </details>
+    </li>
+  
+    <li>
+      <details name="main-menu">
+        <summary class="gnb-main-trigger">도서관 서비스</summary>
+        <div class="submenu-panel">
+          <ul class="header-submenu">
+    <li>
+      <a href="#">사서에게 물어보세요</a>
+    </li>
+  </ul>
+        </div>
+      </details>
+    </li>
+  
+    <li>
+      <details name="main-menu">
+        <summary class="gnb-main-trigger">교육·문화행사</summary>
+        <div class="submenu-panel">
+          <ul class="header-submenu">
+    <li>
+      <a href="#">교육프로그램</a>
+    </li>
+  </ul>
+        </div>
+      </details>
+    </li>
+  
+    <li>
+      <details name="main-menu">
+        <summary class="gnb-main-trigger">도서관 이용</summary>
+        <div class="submenu-panel">
+          <ul class="header-submenu">
+    <li>
+      <a href="#">이용시간</a>
+    </li>
+  </ul>
+        </div>
+      </details>
+    </li>
+  
+    <li>
+      <details name="main-menu">
+        <summary class="gnb-main-trigger">도서관 소개</summary>
+        <div class="submenu-panel">
+          <ul class="header-submenu">
+    <li>
+      <a href="#">인사말</a>
+    </li>
+  </ul>
+        </div>
+      </details>
+    </li>
+  </ul>
+    </div>
+  </nav>
+
+  <!-- 1Depth 메뉴 -->
+  <template id="main-menu-template">
+    <li>
+      <details name="main-menu">
+        <summary class="gnb-main-trigger"></summary>
+        <div class="submenu-panel">
+          <ul class="header-submenu"></ul>
+        </div>
+      </details>
+    </li>
+  </template>
+
+  <!-- 2Depth 하위 메뉴가 있는 항목 -->
+  <template id="sub-menu-template">
+    <li>
+      <details>
+        <summary class="gnb-sub-trigger"></summary>
+        <ul class="header-depth3"></ul>
+      </details>
+    </li>
+  </template>
+
+  <!-- 일반 링크 (2Depth, 3Depth 공용) -->
+  <template id="menu-link-template">
+    <li>
+      <a></a>
+    </li>
+  </template>
+</app-navigation>
+
+
+    </div>
+  </div>
+
+  <app-mobile-menu>
+  <dialog id="mobile-menu" class="mobile-menu" aria-labelledby="mobile-menu-heading">
+
+    <!-- Header -->
+    <div class="mobile-menu-header">
+      <h2 id="mobile-menu-heading">전체메뉴</h2>
+
+      <button type="button" id="mobile-menu-close" aria-label="전체메뉴 닫기">
+        <i class="svg-icon ico-modal-close" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="mobile-menu-body" aria-label="모바일 주메뉴">
+
+      <!-- 1Depth -->
+      <ul class="mobile-menu-list">
+    <li>
+      <button type="button" class="mobile-main-trigger" aria-controls="mobile-menu-content" aria-pressed="true">자료검색</button>
+    </li>
+  
+    <li>
+      <button type="button" class="mobile-main-trigger" aria-controls="mobile-menu-content" aria-pressed="false">컬렉션</button>
+    </li>
+  
+    <li>
+      <button type="button" class="mobile-main-trigger" aria-controls="mobile-menu-content" aria-pressed="false">도서관 서비스</button>
+    </li>
+  
+    <li>
+      <button type="button" class="mobile-main-trigger" aria-controls="mobile-menu-content" aria-pressed="false">교육·문화행사</button>
+    </li>
+  
+    <li>
+      <button type="button" class="mobile-main-trigger" aria-controls="mobile-menu-content" aria-pressed="false">도서관 이용</button>
+    </li>
+  
+    <li>
+      <button type="button" class="mobile-main-trigger" aria-controls="mobile-menu-content" aria-pressed="false">도서관 소개</button>
+    </li>
+  </ul>
+
+      <!-- 2Depth / 3Depth -->
+      <div class="mobile-menu-content" id="mobile-menu-content">
+
+        <h3 class="mobile-menu-title">자료검색</h3>
+
+        <ul class="mobile-submenu">
+    <li><a href="#">소장자료</a></li>
+  
+    <li>
+      <h4>Web DB</h4>
+      <ul class="mobile-depth3">
+    <li><a href="#">통합검색</a></li>
+  
+    <li><a href="#">국외DB</a></li>
+  
+    <li><a href="#">국내DB</a></li>
+  </ul>
+    </li>
+  
+    <li><a href="#">지식정보 통합검색</a></li>
+  
+    <li><a href="#">오아시스(OASIS)</a></li>
+  
+    <li><a href="#">OAK국가리포지터리</a></li>
+  
+    <li><a href="#">국가서지 LOD</a></li>
+  
+    <li><a href="#">국가자료종합목록</a></li>
+  
+    <li><a href="#">국가전자도서관</a></li>
+  
+    <li><a href="#">한국고문헌종합목록</a></li>
+  
+    <li>
+      <h4>근대문학종합목록</h4>
+      <ul class="mobile-depth3">
+    <li><a href="#">서비스 소개</a></li>
+  
+    <li><a href="#">작가/작품정보</a></li>
+  
+    <li><a href="#">자료검색</a></li>
+  </ul>
+    </li>
+  
+    <li><a href="#">본문검색 서비스</a></li>
+  
+    <li><a href="#">디지털화 자료</a></li>
+  
+    <li><a href="#">AI 학습데이터(공유서재)</a></li>
+  </ul>
+
+      </div>
+
+    </nav>
+
+  </dialog>
+
+  <template id="mobile-main-template">
+    <li>
+      <button type="button" class="mobile-main-trigger" aria-controls="mobile-menu-content" aria-pressed="false"></button>
+    </li>
+  </template>
+
+  <template id="mobile-sub-template">
+    <li>
+      <h4></h4>
+      <ul class="mobile-depth3"></ul>
+    </li>
+  </template>
+
+  <template id="mobile-link-template">
+    <li><a></a></li>
+  </template>
+</app-mobile-menu>
+
+</app-header>
+
+  </header>
+
+  <main id="main-content" tabindex="-1"></main>
+
+
+</body></html>

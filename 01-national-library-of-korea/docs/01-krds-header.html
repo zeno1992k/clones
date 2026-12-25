@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>[국립중앙도서관 클론코딩 01] Docker 개발환경 구축 및 KRDS 기반 헤더 구현</title>
+<style>body{max-width:780px;margin:auto;padding:0 20px 70px;font:16px/1.8 system-ui,sans-serif;color:#19283b;word-break:keep-all;overflow-wrap:anywhere}nav{position:sticky;top:0;background:white;padding:14px 0;border-bottom:1px solid #ddd}button{cursor:pointer;border:0;background:#173d74;color:white;padding:10px 14px;border-radius:6px;margin:3px;font-weight:bold}output{display:block;font-size:14px}h1{font-size:28px;line-height:1.45} @media print{nav{display:none}}</style></head>
+<body><nav><button onclick="copyPost('title')">제목 복사</button><button onclick="copyPost('body')">본문 서식 복사</button><button onclick="copyPost('source')">본문 HTML 코드 복사</button><output id="status">티스토리 기본 모드에서는 본문 서식 복사 후 Ctrl+V로 붙여넣으세요.</output></nav>
+<h1 id="title">[국립중앙도서관 클론코딩 01] Docker 개발환경 구축 및 KRDS 기반 헤더 구현</h1>
+<article id="post"><p style="line-height:1.85;margin:16px 0">국립중앙도서관 메인 화면을 참고한 학습용 포트폴리오입니다. 이번 편에서는 Docker로 개발 서버를 띄우고, Vanilla HTML과 CSS로 헤더를 구현한 뒤 nginx SSI로 공통 영역을 분리합니다.</p>
+<p style="line-height:1.85;margin:16px 0">🔗 <a href="https://www.nl.go.kr/NL/pubMain.do" style="color:#1855a7">국립중앙도서관 홈페이지</a></p>
+<hr style="border:0;border-top:1px solid #dce2eb;margin:36px 0">
+<h2 style="margin:1.6em 0 .7em;font-size:24px;line-height:1.45;font-weight:700">01. 개발환경 구성</h2>
+<table style="width:100%;border-collapse:collapse;text-align:left;font-size:15px"><tr><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">구분</th><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">기술</th></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">프론트엔드</td><td style="border:1px solid #d7dfe8;padding:9px;">Vanilla HTML, CSS</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">디자인 시스템</td><td style="border:1px solid #d7dfe8;padding:9px;">KRDS</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">웹 접근성</td><td style="border:1px solid #d7dfe8;padding:9px;">KWCAG 2.2</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">웹 서버</td><td style="border:1px solid #d7dfe8;padding:9px;">nginx</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">실행 환경</td><td style="border:1px solid #d7dfe8;padding:9px;">Docker Desktop, WSL 2</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">버전 관리</td><td style="border:1px solid #d7dfe8;padding:9px;">Git</td></tr></table>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">Docker와 WSL 2</h3>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">WSL 2(Windows Subsystem for Linux 2)</strong>는 Windows에서 Linux 환경을 실행하는 기능입니다. 이 프로젝트에서는 Docker Desktop이 WSL 2를 이용해 Linux 컨테이너를 실행합니다.</p>
+<ul><li><strong style="font-weight:700">이미지(Image)</strong>는 프로그램과 실행에 필요한 파일, 기본 설정을 묶은 패키지입니다.</li><li><strong style="font-weight:700">컨테이너(Container)</strong>는 이미지를 바탕으로 만든 독립적인 실행 환경입니다.</li><li><strong style="font-weight:700">Docker Compose</strong>는 실행할 프로그램과 포트, 폴더 연결을 한 파일에 정의하고 관리하는 도구입니다.</li></ul>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">compose.yaml</h3>
+<p style="line-height:1.85;margin:16px 0">YAML은 들여쓰기로 설정 항목의 계층을 표현하는 파일 형식입니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>services:
+  vanilla:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:8100:80"
+    volumes:
+      - ./frontend/vanilla:/usr/share/nginx/html:ro
+      - ./assets:/usr/share/nginx/html/assets:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro</code></pre>
+<table style="width:100%;border-collapse:collapse;text-align:left;font-size:15px"><tr><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">항목</th><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">역할</th></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">services</code></td><td style="border:1px solid #d7dfe8;padding:9px;">실행할 서비스 목록</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">vanilla</code></td><td style="border:1px solid #d7dfe8;padding:9px;">프로젝트에서 지정한 서비스 이름</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">image</code></td><td style="border:1px solid #d7dfe8;padding:9px;">컨테이너를 만들 때 사용할 이미지</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">nginx:alpine</code></td><td style="border:1px solid #d7dfe8;padding:9px;">Alpine Linux 기반의 nginx 이미지</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">ports</code></td><td style="border:1px solid #d7dfe8;padding:9px;">PC와 컨테이너의 포트 연결</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">volumes</code></td><td style="border:1px solid #d7dfe8;padding:9px;">컨테이너에서 사용할 파일과 폴더 연결</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">ro</code></td><td style="border:1px solid #d7dfe8;padding:9px;">Read Only, 컨테이너에서 읽기 전용</td></tr></table>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">포트와 파일 연결</h3>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">포트(Port)</strong>는 네트워크 요청을 받을 프로그램을 구분하는 번호입니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>브라우저에서 localhost:8100 접속
+            ↓
+내 PC의 127.0.0.1:8100
+            ↓
+Docker가 컨테이너의 80번 포트로 전달
+            ↓
+nginx가 HTML 응답</code></pre>
+<p style="line-height:1.85;margin:16px 0"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">127.0.0.1</code>은 내 컴퓨터 자신을 가리키는 주소입니다. <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">8100</code>은 브라우저에서 접속할 포트이고, <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">80</code>은 컨테이너 안에서 nginx가 요청을 받는 포트입니다.</p>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">바인드 마운트(Bind Mount)</strong>는 내 PC의 파일이나 폴더를 컨테이너 안의 특정 경로에 연결하는 방식입니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>- ./frontend/vanilla:/usr/share/nginx/html:ro</code></pre>
+<p style="line-height:1.85;margin:16px 0">왼쪽은 PC에서 편집하는 폴더, 오른쪽은 nginx가 파일을 읽는 경로입니다. VS Code에서 HTML을 저장하고 브라우저를 새로고침하면 nginx가 수정된 파일을 읽습니다.</p>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">개발 서버 실행</h3>
+<p style="line-height:1.85;margin:16px 0"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">compose.yaml</code>이 있는 프로젝트 루트에서 실행합니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>docker compose up -d vanilla
+docker compose ps</code></pre>
+<ul><li><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">up</code>은 서비스를 생성하고 실행합니다.</li><li><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">-d</code>는 백그라운드 실행 옵션입니다. 같은 터미널에서 다음 명령을 입력할 수 있습니다.</li><li><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">ps</code>는 컨테이너 상태와 연결된 포트를 보여 줍니다.</li></ul>
+<p style="line-height:1.85;margin:16px 0">접속 주소는 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">http://localhost:8100</code>입니다.</p>
+<p style="line-height:1.85;margin:16px 0">🔗 <a href="https://docs.docker.com/compose/how-tos/networking/" style="color:#1855a7">Docker Compose 네트워크</a> · <a href="https://docs.docker.com/engine/storage/bind-mounts/" style="color:#1855a7">바인드 마운트</a></p>
+<hr style="border:0;border-top:1px solid #dce2eb;margin:36px 0">
+<h2 style="margin:1.6em 0 .7em;font-size:24px;line-height:1.45;font-weight:700">02. 프로젝트 폴더 구조</h2>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>01-national-library-of-korea/
+├── assets/
+│   ├── library-logo-main.png
+│   └── library-basket.png
+├── frontend/
+│   └── vanilla/
+│       ├── css/
+│       │   └── main.css
+│       ├── js/
+│       ├── includes/
+│       │   └── header.html
+│       └── index.html
+├── backend/
+├── compose.yaml
+└── nginx.conf</code></pre>
+<p style="line-height:1.85;margin:16px 0">공통 이미지는 루트의 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">assets</code>에서 관리합니다. Compose에서 이 폴더를 nginx의 웹 문서 경로 아래에 연결했으므로 HTML에서는 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">/assets/library-logo-main.png</code>로 접근할 수 있습니다.</p>
+<p style="line-height:1.85;margin:16px 0">여러 페이지에서 공유할 헤더는 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">includes/header.html</code>에 둡니다.</p>
+<hr style="border:0;border-top:1px solid #dce2eb;margin:36px 0">
+<h2 style="margin:1.6em 0 .7em;font-size:24px;line-height:1.45;font-weight:700">03. HTML 기본 구조와 SEO</h2>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>&lt;!doctype html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport"
+        content="width=device-width, initial-scale=1"&gt;
+
+  &lt;title&gt;국립중앙도서관 학습용 포트폴리오&lt;/title&gt;
+
+  &lt;meta name="description"
+        content="국립중앙도서관을 참고해 만든 도서관 포트폴리오입니다."&gt;
+&lt;/head&gt;</code></pre>
+<table style="width:100%;border-collapse:collapse;text-align:left;font-size:15px"><tr><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">코드</th><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">역할</th></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">&lt;!doctype html&gt;</code></td><td style="border:1px solid #d7dfe8;padding:9px;">브라우저가 HTML을 표준 모드로 해석하도록 선언</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">lang="ko"</code></td><td style="border:1px solid #d7dfe8;padding:9px;">문서의 기본 언어를 한국어로 지정</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">charset="utf-8"</code></td><td style="border:1px solid #d7dfe8;padding:9px;">문자 인코딩 지정</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">viewport</code></td><td style="border:1px solid #d7dfe8;padding:9px;">모바일 화면의 표시 너비와 초기 배율 설정</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">title</code></td><td style="border:1px solid #d7dfe8;padding:9px;">페이지 제목 지정</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">description</code></td><td style="border:1px solid #d7dfe8;padding:9px;">페이지 내용 요약</td></tr></table>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">SEO(Search Engine Optimization)</strong>는 검색엔진 최적화를 의미합니다.</p>
+<p style="line-height:1.85;margin:16px 0"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">title</code>에는 페이지를 구분할 수 있는 제목을, <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">description</code>에는 해당 페이지의 핵심 내용을 적습니다.</p>
+<hr style="border:0;border-top:1px solid #dce2eb;margin:36px 0">
+<h2 style="margin:1.6em 0 .7em;font-size:24px;line-height:1.45;font-weight:700">04. KRDS 적용하기</h2>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">KRDS란?</h3>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">KRDS(Korea Design System)</strong>는 대한민국 디지털 정부 서비스의 디자인 시스템입니다. 색상, 글꼴, 간격, 아이콘과 함께 버튼이나 헤더처럼 재사용할 수 있는 UI 구성 요소인 <strong style="font-weight:700">컴포넌트(Component)</strong>의 사용 기준과 예제 코드를 제공합니다.</p>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">CDN으로 CSS 연결하기</h3>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>&lt;link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/krds-uiux@1.0.3/resources/cdn/krds.min.css"&gt;
+
+&lt;link rel="stylesheet" href="/css/main.css"&gt;</code></pre>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">CDN(Content Delivery Network)</strong>은 여러 지역의 서버를 통해 CSS, JavaScript, 이미지 같은 파일을 전달하는 시스템입니다.</p>
+<p style="line-height:1.85;margin:16px 0">첫 번째 줄은 KRDS 1.0.3의 공통 스타일을 불러옵니다. 두 번째 줄은 프로젝트 전용 CSS입니다. 두 규칙의 우선순위와 선택자 명시도가 같으면 뒤에 작성한 규칙이 적용됩니다.</p>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">ID와 Class</h3>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>&lt;header id="krds-header"&gt;
+  &lt;div class="header-in"&gt;
+    &lt;div class="header-container"&gt;
+      &lt;div class="inner"&gt;
+        &lt;!-- 헤더 내부 콘텐츠 --&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/header&gt;</code></pre>
+<table style="width:100%;border-collapse:collapse;text-align:left;font-size:15px"><tr><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">구분</th><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">ID</th><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">Class</th></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">HTML</td><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">id="krds-header"</code></td><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">class="inner"</code></td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">CSS 선택자</td><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">#krds-header</code></td><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">.inner</code></td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">사용 범위</td><td style="border:1px solid #d7dfe8;padding:9px;">문서 안에서 고유한 이름</td><td style="border:1px solid #d7dfe8;padding:9px;">여러 요소에 재사용 가능</td></tr></table>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">선택자(Selector)</strong>는 CSS를 적용할 대상을 지정하는 표현입니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>#krds-header .header-utility .krds-btn {
+  font-size: 1.5rem;
+  line-height: 1.6;
+  gap: 0.4rem;
+}</code></pre>
+<p style="line-height:1.85;margin:16px 0">공백은 앞 요소 안에 있는 하위 요소를 찾는다는 뜻입니다. 이 규칙은 헤더 안에서도 보조 링크 영역에 속한 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">.krds-btn</code>에 적용됩니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>#krds-header
+ └─ .header-utility
+     └─ .krds-btn</code></pre>
+<p style="line-height:1.85;margin:16px 0">KRDS CSS가 참조하는 이름을 바꾸면 해당 규칙이 적용되지 않을 수 있습니다. 프로젝트 전용 스타일에는 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">header-logo</code>, <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">header-submenu</code>처럼 역할을 나타내는 이름을 붙였습니다.</p>
+<p style="line-height:1.85;margin:16px 0">🔗 <a href="https://www.krds.go.kr/html/site/component/component_02_03.html" style="color:#1855a7">KRDS 헤더 가이드</a></p>
+<hr style="border:0;border-top:1px solid #dce2eb;margin:36px 0">
+<h2 style="margin:1.6em 0 .7em;font-size:24px;line-height:1.45;font-weight:700">05. 헤더 구조와 UI 용어</h2>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>최상단 안내 띠          Masthead
+────────────────────────────────
+관련 도서관 · English   Utility
+로고                   Branding
+검색 · 로그인 · 바구니  Actions
+────────────────────────────────
+자료검색 · 컬렉션 등    GNB</code></pre>
+<table style="width:100%;border-collapse:collapse;text-align:left;font-size:15px"><tr><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">명칭</th><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">의미</th></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">Masthead</td><td style="border:1px solid #d7dfe8;padding:9px;">페이지 최상단 안내 영역</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">Header</td><td style="border:1px solid #d7dfe8;padding:9px;">로고, 주요 기능, 메뉴를 묶은 상단 영역</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">Utility</td><td style="border:1px solid #d7dfe8;padding:9px;">관련 사이트, 언어 전환 등 보조 링크</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">Branding</td><td style="border:1px solid #d7dfe8;padding:9px;">로고와 기관 이름을 표시하는 영역</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">Actions</td><td style="border:1px solid #d7dfe8;padding:9px;">통합검색, 로그인, 회원가입, 바구니 등 주요 기능</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">GNB</td><td style="border:1px solid #d7dfe8;padding:9px;">Global Navigation Bar, 사이트 공통 주메뉴</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">Trigger</td><td style="border:1px solid #d7dfe8;padding:9px;">메뉴를 열고 닫는 등 동작을 실행하는 요소</td></tr></table>
+<p style="line-height:1.85;margin:16px 0">현재 통합검색·로그인·회원가입·바구니는 국립중앙도서관의 공식 페이지로 연결됩니다.</p>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">마스트헤드와 가상 요소</h3>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>&lt;div id="krds-masthead"&gt;
+  &lt;div class="toggle-wrap"&gt;
+    &lt;div class="toggle-head"&gt;
+      &lt;div class="inner"&gt;
+        &lt;span class="nuri-txt"&gt;
+          국립중앙도서관을 참고한 학습용 포트폴리오입니다.
+        &lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<p style="line-height:1.85;margin:16px 0">KRDS CSS는 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">.nuri-txt::before</code>를 이용해 안내 문구 앞에 태극기를 표시합니다.</p>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">가상 요소(Pseudo-element)</strong>는 요소의 특정 부분을 CSS로 꾸밀 때 사용합니다. <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">::before</code>는 콘텐츠 앞에, <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">::after</code>는 뒤에 생성됩니다. 이 헤더에서는 태극기와 메뉴 화살표에 사용됩니다.</p>
+<p style="line-height:1.85;margin:16px 0">🔗 <a href="https://www.krds.go.kr/html/site/component/component_02_01.html" style="color:#1855a7">KRDS 마스트헤드 가이드</a></p>
+<hr style="border:0;border-top:1px solid #dce2eb;margin:36px 0">
+<h2 style="margin:1.6em 0 .7em;font-size:24px;line-height:1.45;font-weight:700">06. 아이콘과 웹 접근성</h2>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">KRDS 아이콘 적용</h3>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>&lt;a class="krds-btn small text" href="https://nlcy.go.kr/"&gt;
+  국립어린이청소년도서관
+  &lt;i class="svg-icon ico-go" aria-hidden="true"&gt;&lt;/i&gt;
+&lt;/a&gt;</code></pre>
+<p style="line-height:1.85;margin:16px 0">하나의 요소에 여러 클래스를 적용할 때는 공백으로 구분합니다.</p>
+<table style="width:100%;border-collapse:collapse;text-align:left;font-size:15px"><tr><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">Class</th><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">역할</th></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">krds-btn</code></td><td style="border:1px solid #d7dfe8;padding:9px;">KRDS 버튼 기본 스타일</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">small</code></td><td style="border:1px solid #d7dfe8;padding:9px;">작은 크기</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">text</code></td><td style="border:1px solid #d7dfe8;padding:9px;">텍스트형 버튼 스타일</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">svg-icon</code></td><td style="border:1px solid #d7dfe8;padding:9px;">KRDS 아이콘 기본 스타일</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">ico-go</code></td><td style="border:1px solid #d7dfe8;padding:9px;">외부 이동을 나타내는 아이콘</td></tr></table>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">KWCAG 2.2와 ARIA</h3>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">KWCAG 2.2(Korean Web Content Accessibility Guidelines)</strong>는 한국형 웹 콘텐츠 접근성 지침입니다. 인식의 용이성, 운용의 용이성, 이해의 용이성, 견고성의 네 원칙으로 구성됩니다.</p>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">ARIA(Accessible Rich Internet Applications)</strong>는 화면낭독기 같은 보조기술에 요소의 이름, 역할, 상태 등을 전달하기 위한 규격입니다.</p>
+<h4 style="margin:1.6em 0 .7em;font-size:17px;line-height:1.45;font-weight:700">aria-hidden</h4>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>&lt;i class="svg-icon ico-go" aria-hidden="true"&gt;&lt;/i&gt;</code></pre>
+<p style="line-height:1.85;margin:16px 0">장식용 화살표는 화면에 표시하면서 보조기술에서는 제외합니다. 링크의 이름은 옆에 있는 ‘국립어린이청소년도서관’이라는 글자로 전달됩니다.</p>
+<h4 style="margin:1.6em 0 .7em;font-size:17px;line-height:1.45;font-weight:700">aria-label</h4>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>&lt;nav class="krds-main-menu" aria-label="주메뉴"&gt;</code></pre>
+<p style="line-height:1.85;margin:16px 0">탐색 영역에 ‘주메뉴’라는 이름을 직접 지정합니다. 화면낭독기 사용자가 여러 탐색 영역을 구별할 수 있습니다.</p>
+<h4 style="margin:1.6em 0 .7em;font-size:17px;line-height:1.45;font-weight:700">aria-labelledby</h4>
+<p style="line-height:1.85;margin:16px 0">본문에 제목이 있을 때 사용할 수 있는 비교 예시입니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>&lt;section aria-labelledby="search-title"&gt;
+  &lt;h2 id="search-title"&gt;자료검색&lt;/h2&gt;
+&lt;/section&gt;</code></pre>
+<p style="line-height:1.85;margin:16px 0"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">aria-labelledby</code>는 다른 요소의 ID를 참조합니다. 위에서는 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">h2</code>의 ‘자료검색’이 영역의 이름이 됩니다. ID를 적을 때 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">#</code>은 붙이지 않습니다.</p>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">이미지 대체 텍스트</h3>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>&lt;a href="/"&gt;
+  &lt;img class="header-logo"
+       src="/assets/library-logo-main.png"
+       alt="도서관 포트폴리오 홈"
+       width="220"&gt;
+&lt;/a&gt;</code></pre>
+<p style="line-height:1.85;margin:16px 0"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">alt</code>는 이미지의 대체 텍스트입니다. 로고가 링크의 유일한 콘텐츠이므로 이동 목적까지 적습니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>&lt;img src="/assets/library-basket.png"
+     alt="" width="20" height="20"&gt;
+바구니</code></pre>
+<p style="line-height:1.85;margin:16px 0">바구니 아이콘 옆에는 같은 의미의 텍스트가 있습니다. 중복 안내를 피하기 위해 이미지의 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">alt</code>를 빈 값으로 둡니다.</p>
+<p style="line-height:1.85;margin:16px 0">🔗 <a href="https://www.webwatch.or.kr/static/homepage/attach/wa/korea_contents_law.pdf" style="color:#1855a7">한국형 웹 콘텐츠 접근성 지침 2.2</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes" style="color:#1855a7">MDN ARIA 속성</a></p>
+<hr style="border:0;border-top:1px solid #dce2eb;margin:36px 0">
+<h2 style="margin:1.6em 0 .7em;font-size:24px;line-height:1.45;font-weight:700">07. 본문 바로가기와 Fragment</h2>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">Skip Link(건너뛰기 링크)</strong>는 키보드 사용자가 반복되는 상단 메뉴를 건너뛰고 본문으로 바로 이동할 수 있게 합니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>&lt;div id="krds-skip-link"&gt;
+  &lt;a href="#main-content"&gt;본문 바로가기&lt;/a&gt;
+&lt;/div&gt;
+
+&lt;!--# include virtual="/includes/header.html" --&gt;
+
+&lt;main id="main-content" tabindex="-1"&gt;&lt;/main&gt;</code></pre>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">프래그먼트와 앵커 링크</h3>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">프래그먼트(Fragment)</strong>는 URL에서 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">#</code> 뒤에 붙는 식별자입니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>http://localhost:8100/#main-content
+                       └──────────┘
+                         Fragment</code></pre>
+<p style="line-height:1.85;margin:16px 0"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">&lt;a&gt;</code>로 만든 링크를 앵커 링크라고 합니다. <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">href="#main-content"</code>를 실행하면 브라우저가 현재 문서에서 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">id="main-content"</code>를 찾습니다.</p>
+<p style="line-height:1.85;margin:16px 0">프래그먼트는 브라우저가 처리하며 서버로 보내는 HTTP 요청에는 포함되지 않습니다.</p>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">tabindex와 초점 이동</h3>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">초점(Focus)</strong>은 현재 키보드 입력을 받을 위치입니다. <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">tabindex</code>는 요소가 초점을 받을 수 있는지, Tab 키로 이동할 때 어떤 순서로 방문하는지에 관여합니다.</p>
+<table style="width:100%;border-collapse:collapse;text-align:left;font-size:15px"><tr><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">값</th><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">동작</th></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">0</code></td><td style="border:1px solid #d7dfe8;padding:9px;">일반적인 Tab 이동 순서에 포함</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">-1</code></td><td style="border:1px solid #d7dfe8;padding:9px;">일반 Tab 순서에서 제외하되 초점 이동 허용</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">1</code> 이상</td><td style="border:1px solid #d7dfe8;padding:9px;">우선순위를 별도로 지정하므로 사용 지양</td></tr></table>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>Tab → 본문 바로가기 표시
+Enter → main 요소로 초점 이동</code></pre>
+<p style="line-height:1.85;margin:16px 0">KRDS의 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">#krds-skip-link</code>는 키보드 초점을 받으면 화면에 나타납니다. 본문에는 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">tabindex="-1"</code>을 지정해 건너뛰기 링크의 도착점으로 사용합니다.</p>
+<p style="line-height:1.85;margin:16px 0">🔗 <a href="https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment" style="color:#1855a7">MDN Fragment</a> · <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/tabindex" style="color:#1855a7">MDN tabindex</a></p>
+<hr style="border:0;border-top:1px solid #dce2eb;margin:36px 0">
+<h2 style="margin:1.6em 0 .7em;font-size:24px;line-height:1.45;font-weight:700">08. JavaScript 없이 드롭다운 메뉴 만들기</h2>
+<p style="line-height:1.85;margin:16px 0">HTML의 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">&lt;details&gt;</code>와 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">&lt;summary&gt;</code>를 조합하면 브라우저가 펼치기와 접기를 처리합니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>&lt;details name="main-menu"&gt;
+  &lt;summary class="gnb-main-trigger"&gt;자료검색&lt;/summary&gt;
+
+  &lt;ul class="header-submenu"&gt;
+    &lt;li&gt;
+      &lt;a href="https://www.nl.go.kr/NL/contents/N10100000000.do"&gt;
+        소장자료 검색
+      &lt;/a&gt;
+    &lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/details&gt;</code></pre>
+<table style="width:100%;border-collapse:collapse;text-align:left;font-size:15px"><tr><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">요소·속성</th><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">역할</th></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">details</code></td><td style="border:1px solid #d7dfe8;padding:9px;">펼치고 접을 영역</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">summary</code></td><td style="border:1px solid #d7dfe8;padding:9px;">메뉴를 여닫는 제목</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">open</code></td><td style="border:1px solid #d7dfe8;padding:9px;">펼쳐진 상태를 표시하는 속성</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">name</code></td><td style="border:1px solid #d7dfe8;padding:9px;">여러 메뉴를 하나의 그룹으로 묶는 이름</td></tr></table>
+<p style="line-height:1.85;margin:16px 0">여섯 개의 주메뉴에 같은 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">name="main-menu"</code>를 지정했습니다. 이 기능을 지원하는 브라우저에서는 다른 메뉴를 열면 기존 메뉴가 닫힙니다.</p>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">메뉴 화살표 회전</h3>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>#krds-header .gnb-menu details[open] &gt; summary::after {
+  transform: rotate(180deg);
+}</code></pre>
+<ul><li><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">details[open]</code>은 열린 메뉴를 선택합니다.</li><li><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">&gt; summary</code>는 그 메뉴의 바로 아래에 있는 제목을 선택합니다.</li><li><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">::after</code>는 제목 뒤에 표시되는 KRDS 화살표입니다.</li><li><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">rotate(180deg)</code>는 화살표를 180도 회전시킵니다.</li></ul>
+<p style="line-height:1.85;margin:16px 0">🔗 <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details" style="color:#1855a7">MDN details</a></p>
+<hr style="border:0;border-top:1px solid #dce2eb;margin:36px 0">
+<h2 style="margin:1.6em 0 .7em;font-size:24px;line-height:1.45;font-weight:700">09. CSS 단위와 반응형</h2>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">rem(Root em)</strong>은 최상위 요소인 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">html</code>의 글자 크기를 기준으로 계산하는 단위입니다.</p>
+<p style="line-height:1.85;margin:16px 0">현재 사용한 KRDS CSS에서는 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">html</code>의 기본 글자 크기를 62.5%로 설정합니다. 브라우저 기본값이 16px이면 다음과 같이 계산됩니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>16px × 62.5% = 10px
+
+1rem   = 10px
+1.5rem = 15px
+1.8rem = 18px
+0.4rem = 4px</code></pre>
+<p style="line-height:1.85;margin:16px 0">상단 링크에 적용한 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">font-size: 1.5rem</code>은 15px입니다. 단위 없는 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">line-height: 1.6</code>은 해당 글자 크기의 1.6배이므로 줄 높이는 24px입니다.</p>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">반응형 로고</h3>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>@media (max-width: 48rem) {
+  .header-logo {
+    width: min(16rem, 48vw);
+  }
+}</code></pre>
+<p style="line-height:1.85;margin:16px 0">미디어 쿼리의 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">rem</code>은 브라우저의 초기 글자 크기를 기준으로 계산합니다. 기본값이 16px이면 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">48rem</code>은 768px입니다.</p>
+<p style="line-height:1.85;margin:16px 0"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">vw</code>는 화면 너비의 1%를 나타내는 단위입니다. <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">min()</code>은 전달한 값 중 작은 값을 적용합니다.</p>
+<p style="line-height:1.85;margin:16px 0">예를 들어 화면 너비가 320px이면 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">48vw</code>는 153.6px입니다. 위의 KRDS 설정에서 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">16rem</code>은 160px이므로 로고 너비는 153.6px이 됩니다.</p>
+<hr style="border:0;border-top:1px solid #dce2eb;margin:36px 0">
+<h2 style="margin:1.6em 0 .7em;font-size:24px;line-height:1.45;font-weight:700">10. nginx SSI로 헤더 분리하기</h2>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">nginx(엔진엑스)</strong>는 브라우저의 HTTP 요청을 받아 HTML, CSS, 이미지 등을 전달하는 웹 서버입니다.</p>
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">SSI(Server Side Includes)</strong>는 웹 서버가 응답을 보내기 전에 다른 파일의 내용을 문서에 포함하는 기능입니다. 공통 헤더를 한 파일에서 관리하고 여러 페이지에서 불러올 수 있습니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>index.html
+    +
+includes/header.html
+    ↓
+nginx에서 결합
+    ↓
+브라우저에 HTML 전달</code></pre>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">nginx.conf 설정</h3>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>server {
+    listen 80;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    ssi on;
+}</code></pre>
+<table style="width:100%;border-collapse:collapse;text-align:left;font-size:15px"><tr><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">설정</th><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">의미</th></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">server</code></td><td style="border:1px solid #d7dfe8;padding:9px;">웹 서버 설정 영역</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">listen 80</code></td><td style="border:1px solid #d7dfe8;padding:9px;">80번 포트에서 요청 수신</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">root</code></td><td style="border:1px solid #d7dfe8;padding:9px;">웹 문서의 기본 경로</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">index</code></td><td style="border:1px solid #d7dfe8;padding:9px;">디렉터리에 접속할 때 제공할 기본 파일</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">ssi on</code></td><td style="border:1px solid #d7dfe8;padding:9px;">SSI 기능 활성화</td></tr></table>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">index.html에서 헤더 불러오기</h3>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>&lt;!--# include virtual="/includes/header.html" --&gt;</code></pre>
+<table style="width:100%;border-collapse:collapse;text-align:left;font-size:15px"><tr><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">문법</th><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">의미</th></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">&lt;!--#</code></td><td style="border:1px solid #d7dfe8;padding:9px;">SSI 명령 시작</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">include</code></td><td style="border:1px solid #d7dfe8;padding:9px;">다른 문서의 내용 포함</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">virtual</code></td><td style="border:1px solid #d7dfe8;padding:9px;">nginx가 내부적으로 요청할 경로 지정</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;"><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">--&gt;</code></td><td style="border:1px solid #d7dfe8;padding:9px;">명령 종료</td></tr></table>
+<p style="line-height:1.85;margin:16px 0">브라우저는 이 문법을 HTML 주석으로 해석합니다. SSI가 활성화된 nginx는 브라우저에 응답하기 전에 해당 줄을 헤더 내용으로 교체합니다.</p>
+<p style="line-height:1.85;margin:16px 0">따라서 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">index.html</code>을 직접 열면 헤더가 표시되지 않습니다. <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">http://localhost:8100</code>으로 접속하면 헤더와 메뉴 링크가 포함된 HTML을 받습니다.</p>
+<p style="line-height:1.85;margin:16px 0">🔗 <a href="https://nginx.org/en/docs/http/ngx_http_ssi_module.html" style="color:#1855a7">nginx SSI 공식 문서</a></p>
+<hr style="border:0;border-top:1px solid #dce2eb;margin:36px 0">
+<h2 style="margin:1.6em 0 .7em;font-size:24px;line-height:1.45;font-weight:700">11. 트러블슈팅 — Docker 컨테이너가 Created 상태에 머물 때</h2>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">증상</h3>
+<p style="line-height:1.85;margin:16px 0">SSI 설정을 추가한 뒤 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">localhost:8100</code>에 접속되지 않았습니다. 아래 명령으로 확인한 컨테이너 상태는 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">Created</code>였습니다. 컨테이너가 생성됐지만 실행되지 않은 상태입니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>docker compose ps -a</code></pre>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">원인</h3>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>- ./nginx.conf:/etc/nginx/conf.d/default.conf:ro</code></pre>
+<p style="line-height:1.85;margin:16px 0">Compose가 참조하는 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">./nginx.conf</code> 위치에는 폴더가 있었고, 실제 설정 파일은 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">frontend/vanilla/nginx.conf</code>에 있었습니다. nginx 설정 파일을 연결할 자리에 폴더가 지정돼 컨테이너를 시작할 수 없었습니다.</p>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">해결</h3>
+<p style="line-height:1.85;margin:16px 0">설정 파일을 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">compose.yaml</code>과 같은 위치로 옮겨 연결 경로를 맞췄습니다.</p>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>프로젝트 루트/
+├── compose.yaml
+├── nginx.conf
+└── frontend/</code></pre>
+<pre style="background:#f4f6f9;border:1px solid #dce2ec;border-radius:8px;padding:16px;line-height:1.65;font-size:14px;white-space:pre;overflow-x:auto"><code>docker compose up -d vanilla
+docker compose ps</code></pre>
+<h3 style="margin:1.6em 0 .7em;font-size:20px;line-height:1.45;font-weight:700">확인 결과</h3>
+<ul><li>컨테이너 실행 상태 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">Up</code></li><li><code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">localhost:8100</code>에서 정상 응답 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">HTTP 200</code></li><li>응답 HTML에 <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">&lt;header id="krds-header"&gt;</code> 포함</li><li>SSI 지시문과 처리 오류 메시지 없음</li></ul>
+<p style="line-height:1.85;margin:16px 0">브라우저에서 <strong style="font-weight:700">Ctrl + U</strong>를 누르면 서버가 전달한 HTML 소스를 확인할 수 있습니다. <code style="background:#eef2f6;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere">index.html</code>에 적은 SSI 지시문 자리에 실제 헤더가 들어 있으면 파일 결합이 완료된 상태입니다.</p>
+<hr style="border:0;border-top:1px solid #dce2eb;margin:36px 0">
+<h2 style="margin:1.6em 0 .7em;font-size:24px;line-height:1.45;font-weight:700">12. 다음 작업 — 메인 배너 슬라이드</h2>
+<p style="line-height:1.85;margin:16px 0">국립중앙도서관 홈페이지에서 확인한 라이브러리입니다.</p>
+<table style="width:100%;border-collapse:collapse;text-align:left;font-size:15px"><tr><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">라이브러리</th><th style="border:1px solid #d7dfe8;padding:9px;background:#eff3f8;">용도</th></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">jQuery 1.12.3</td><td style="border:1px solid #d7dfe8;padding:9px;">DOM 조작 및 이벤트 처리</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">Slick Slider</td><td style="border:1px solid #d7dfe8;padding:9px;">슬라이드 및 캐러셀</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">bxSlider 4.1.2</td><td style="border:1px solid #d7dfe8;padding:9px;">슬라이드</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">Bootstrap Datepicker</td><td style="border:1px solid #d7dfe8;padding:9px;">날짜 선택</td></tr><tr><td style="border:1px solid #d7dfe8;padding:9px;">jQuery Scrollbar</td><td style="border:1px solid #d7dfe8;padding:9px;">스크롤바 커스터마이징</td></tr></table>
+<p style="line-height:1.85;margin:16px 0">메인 배너에는 <strong style="font-weight:700">Slick Slider</strong>가 적용되어 있습니다. 다음 편에서는 Vanilla JavaScript로 이전·다음 버튼과 현재 슬라이드 표시를 구현할 예정입니다.</p>
+<p style="line-height:1.85;margin:16px 0">🔗 <a href="https://www.nl.go.kr/resource/templete/nl/js/main.js" style="color:#1855a7">국립중앙도서관 메인 스크립트</a></p>
+<hr style="border:0;border-top:1px solid #dce2eb;margin:36px 0">
+<p style="line-height:1.85;margin:16px 0"><strong style="font-weight:700">Tags</strong></p>
+<p style="line-height:1.85;margin:16px 0">#국립중앙도서관 #클론코딩 #웹퍼블리싱 #프론트엔드 #HTML #CSS #Docker #Nginx #SSI #KRDS #KWCAG #웹접근성 #SEO #개발공부</p></article>
+<script>
+async function copyPost(mode){
+  const post=document.getElementById('post');
+  const status=document.getElementById('status');
+  const target=mode==='title'?document.getElementById('title'):post;
+  try{
+    if(mode==='body'){
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html':new Blob([post.innerHTML],{type:'text/html'}),
+        'text/plain':new Blob([post.innerText],{type:'text/plain'})
+      })]);
+    }else{
+      await navigator.clipboard.writeText(mode==='source'?post.innerHTML:target.innerText);
+    }
+    status.textContent=mode==='source'?'복사했습니다. 티스토리 HTML 모드에 붙여넣으세요.':'복사했습니다. Ctrl+V로 붙여넣으세요.';
+  }catch{
+    if(mode==='source'){
+      const field=document.createElement('textarea');
+      field.value=post.innerHTML;
+      status.replaceChildren(field);
+      field.select();
+    }else{
+      const range=document.createRange();
+      range.selectNodeContents(target);
+      const selection=window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent='선택한 내용을 Ctrl+C로 복사하세요.';
+    }
+  }
+}
+</script></body></html>

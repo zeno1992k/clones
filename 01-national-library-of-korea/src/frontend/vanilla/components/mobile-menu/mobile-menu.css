@@ -1,0 +1,127 @@
+app-mobile-menu { display: block; }
+
+/* ========================================
+   Mobile Menu
+======================================== */
+
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+
+  width: 100%;
+  max-width: none;
+
+  height: 100dvh;
+  max-height: none;
+
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  background-color: var(--color-white);
+}
+
+
+/* ========================================
+   Mobile Menu Header
+======================================== */
+
+.mobile-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 1.6rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mobile-menu-header h2 {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+#mobile-menu-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 4.4rem;
+  height: 4.4rem;
+
+  cursor: pointer;
+}
+
+
+/* ========================================
+   Scroll Lock
+======================================== */
+
+html:has(#mobile-menu[open]) {
+  overflow: hidden;
+}
+
+/* 전체메뉴가 열린 동안에만 두 행으로 배치 */
+.mobile-menu[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  color: var(--color-text);
+}
+
+.mobile-menu-body {
+  display: grid;
+  grid-template-columns: min(12.4rem, 35%) minmax(0, 1fr);
+  min-height: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.mobile-menu-list,
+.mobile-menu-content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mobile-menu-list {
+  background: var(--color-background);
+}
+
+.mobile-main-trigger {
+  width: 100%;
+  min-height: 6.4rem;
+  padding: 1.2rem 0.8rem;
+  text-align: left;
+  font-size: 1.6rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mobile-main-trigger[aria-pressed="true"] {
+  color: var(--color-primary);
+  background: var(--color-white);
+}
+
+.mobile-menu-content {
+  padding: 1.6rem clamp(1rem, 5vw, 2.4rem) 3.2rem;
+}
+
+.mobile-menu-title {
+  padding-block: 1.6rem;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 1.8rem;
+}
+
+.mobile-submenu a,
+.mobile-submenu h4 {
+  display: block;
+  padding: 1.6rem 0.8rem;
+  font-size: 1.6rem;
+  line-height: 1.5;
+}
+
+.mobile-depth3 a {
+  padding: 1rem 0.8rem 1rem 2rem;
+}
+
+.mobile-depth3 a::before {
+  content: "· ";
+}

@@ -1,0 +1,36 @@
+<app-navigation>
+  <nav class="krds-main-menu" aria-label="주메뉴">
+    <div class="inner">
+      <ul class="gnb-menu"></ul>
+    </div>
+  </nav>
+
+  <!-- 1Depth 메뉴 -->
+  <template id="main-menu-template">
+    <li>
+      <details name="main-menu">
+        <summary class="gnb-main-trigger"></summary>
+        <div class="submenu-panel">
+          <ul class="header-submenu"></ul>
+        </div>
+      </details>
+    </li>
+  </template>
+
+  <!-- 2Depth 하위 메뉴가 있는 항목 -->
+  <template id="sub-menu-template">
+    <li>
+      <details>
+        <summary class="gnb-sub-trigger"></summary>
+        <ul class="header-depth3"></ul>
+      </details>
+    </li>
+  </template>
+
+  <!-- 일반 링크 (2Depth, 3Depth 공용) -->
+  <template id="menu-link-template">
+    <li>
+      <a></a>
+    </li>
+  </template>
+</app-navigation>

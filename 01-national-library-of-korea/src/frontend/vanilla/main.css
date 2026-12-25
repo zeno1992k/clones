@@ -1,0 +1,10 @@
+/* KRDS */
+@import url("https://cdn.jsdelivr.net/npm/krds-uiux@1.0.3/resources/cdn/krds.min.css");
+
+/* Common */
+@import url("/css/common.css");
+
+/* Components */
+@import url("/components/header/header.css");
+@import url("/components/navigation/navigation.css");
+@import url("/components/mobile-menu/mobile-menu.css");
