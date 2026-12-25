@@ -2,8 +2,4 @@
 
 ## national-library-of-korea
 
-- Vanilla [http://127.0.0.1:8100/](http://127.0.0.1:8100/)
-- React [http://127.0.0.1:8101/](http://127.0.0.1:8101/)
-- Vue [http://127.0.0.1:8102/](http://127.0.0.1:8102/)
-- Next.js [http://127.0.0.1:8103/](http://127.0.0.1:8103/)
-- 백엔드 [http://127.0.0.1:8104/](http://127.0.0.1:8104/)
+https://zeno1992k.github.io/clones/01-national-library-of-korea/src/frontend/vanilla/dist/
