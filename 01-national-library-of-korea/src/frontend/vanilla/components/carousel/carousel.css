@@ -1,0 +1,205 @@
+/* ========================================
+   Carousel
+======================================== */
+
+app-carousel {
+  display: block;
+}
+
+.carousel {
+  width: calc(100% - 3.2rem);
+  max-width: var(--content-width);
+  margin: 2rem auto 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.carousel-stage {
+  position: relative;
+  min-width: 0;
+}
+
+.carousel-viewport {
+  overflow: hidden;
+  border-radius: 1.6rem;
+}
+
+.carousel-track {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: transform 0.4s ease;
+}
+
+.carousel-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.carousel-slide a,
+.carousel-slide picture {
+  display: block;
+}
+
+.carousel-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ========================================
+   Carousel Arrow
+======================================== */
+
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 6.4rem;
+  height: 6.4rem;
+  padding: 0;
+
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+
+  background-color: var(--color-white);
+  box-shadow: 0 0.4rem 0.8rem rgb(0 0 0 / 12%);
+  cursor: pointer;
+}
+
+.carousel-prev {
+  left: -3.2rem;
+}
+
+.carousel-next {
+  right: -3.2rem;
+}
+
+.carousel-arrow .svg-icon {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+.carousel-arrow:hover {
+  background-color: var(--color-background);
+}
+
+/* ========================================
+   Carousel Pagination
+======================================== */
+
+.carousel-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 1.5rem;
+  order: 1;
+}
+
+/* 공통 스타일 */
+.carousel-indicators,
+.carousel-counter,
+.carousel-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 4rem;
+  padding: 0 1.6rem;
+  border: 1px solid var(--color-text);
+  border-radius: 2rem;
+  background-color: var(--color-white);
+}
+
+/* 인디케이터 */
+.carousel-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  height: 3.2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: none;
+}
+
+.carousel-indicator::before {
+  content: "";
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 0.5rem;
+  background-color: #8e8e8e;
+}
+
+.carousel-indicator.is-active::before {
+  width: 3rem;
+  background-color: #356bec;
+}
+
+.carousel-indicator.is-active {
+  min-width: 3.8rem;
+}
+
+/* 페이지 카운터 */
+.carousel-counter {
+  gap: 0.4rem;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+/* 재생 및 정지 버튼 */
+.carousel-toggle {
+  width: 4rem;
+  padding: 0;
+  cursor: pointer;
+  order: 1;
+}
+
+.carousel-toggle .svg-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.carousel-toggle:hover {
+  background-color: var(--color-background);
+}
+
+/* ========================================
+   Responsive
+======================================== */
+
+@media (max-width: 84rem) {
+  .carousel-prev { left: 1.6rem; }
+  .carousel-next { right: 1.6rem; }
+}
+
+@media (max-width: 48rem) {
+  .carousel-pagination { margin-top: 1rem; }  
+  .carousel-prev { left: -1.2rem; }
+  .carousel-next { right: -1.2rem; }
+
+  .carousel-arrow {
+    width: 4.4rem;
+    height: 4.4rem;
+  }
+
+  .carousel-arrow .svg-icon {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+/* 사용자 모션 감소 설정 */
+@media (prefers-reduced-motion: reduce) {
+  .carousel-track {
+    transition: none;
+  }
+}

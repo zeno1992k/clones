@@ -1,0 +1,47 @@
+<app-carousel>
+  <section class="carousel" aria-label="도서관 주요 소식">
+    <!-- 페이지네이션 -->
+    <div class="carousel-pagination">
+      <!-- 자동 재생 케어 -->
+      <button type="button" class="carousel-toggle" aria-label="자동 재생 일시정지">
+      <i class="svg-icon ico-swiper-stop" aria-hidden="true"></i>
+      </button>
+
+      <!-- 인디케이터 -->
+      <div class="carousel-indicators" role="group" aria-label="슬라이드 선택"></div>
+
+      <!-- 페이지 카운터 -->
+      <div class="carousel-counter" aria-live="polite" aria-atomic="true">
+        <span class="carousel-current"></span>
+        <span>/</span>
+        <span class="carousel-total"></span>
+      </div>
+
+    </div>
+    <div class="carousel-stage">
+      <div class="carousel-viewport">
+        <ul class="carousel-track"></ul>
+      </div>
+
+      <button type="button" class="carousel-arrow carousel-prev" aria-label="이전 슬라이드">
+        <i class="svg-icon ico-angle left" aria-hidden="true"></i>
+      </button>
+
+      <button type="button" class="carousel-arrow carousel-next" aria-label="다음 슬라이드">
+        <i class="svg-icon ico-angle right" aria-hidden="true"></i>
+      </button>
+    </div>
+
+  </section>
+
+  <template id="carousel-slide-template">
+    <li class="carousel-slide">
+      <a href="#">
+        <picture>
+          <source media="(max-width:48rem)">
+          <img alt="">
+        </picture>
+      </a>
+    </li>
+  </template>
+</app-carousel>

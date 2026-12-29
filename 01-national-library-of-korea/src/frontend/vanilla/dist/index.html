@@ -406,6 +406,87 @@
 
   </header>
 
+  <main id="main-content" tabindex="-1">
+    <app-carousel>
+  <section class="carousel" aria-label="도서관 주요 소식">
+    <!-- 페이지네이션 -->
+    <div class="carousel-pagination">
+      <!-- 자동 재생 케어 -->
+      <button type="button" class="carousel-toggle" aria-label="자동 재생 일시정지">
+      <i class="svg-icon ico-swiper-stop" aria-hidden="true"></i>
+      </button>
+
+      <!-- 인디케이터 -->
+      <div class="carousel-indicators" role="group" aria-label="슬라이드 선택"><button type="button" class="carousel-indicator is-active" data-index="1" aria-label="1번 슬라이드로 이동" aria-current="true"></button><button type="button" class="carousel-indicator" data-index="2" aria-label="2번 슬라이드로 이동" aria-current="false"></button></div>
+
+      <!-- 페이지 카운터 -->
+      <div class="carousel-counter" aria-live="off" aria-atomic="true">
+        <span class="carousel-current">1</span>
+        <span>/</span>
+        <span class="carousel-total">2</span>
+      </div>
+
+    </div>
+    <div class="carousel-stage">
+      <div class="carousel-viewport">
+        <ul class="carousel-track" style="transform: translateX(-100%);"><li class="carousel-slide is-clone" inert="">
+      <a href="#">
+        <picture>
+          <source media="(max-width:48rem)" srcset="./assets/banner/game-mo.png" width="390" height="428">
+          <img alt="단종 한국 게임, 다시 켜다. 2026년 7월 14일부터 12월 31일까지 국립중앙도서관 디지털도서관 지하 3층 작은 전시실에서 진행합니다." src="./assets/banner/game-pc.png" width="1240" height="428">
+        </picture>
+      </a>
+    </li>
+    <li class="carousel-slide">
+      <a href="#">
+        <picture>
+          <source media="(max-width:48rem)" srcset="./assets/banner/k-culture-mo.jpg" width="1625" height="1783">
+          <img alt="국립중앙도서관 실감 체험관, 해설이 있는 K-컬처. 운영 시간 10시, 13시 30분, 15시, 16시 30분. 국립중앙도서관 누리집에서 온라인 신청. 예약 문의 02-3456-6169." src="./assets/banner/k-culture-pc.jpg" width="5167" height="1783" fetchpriority="high">
+        </picture>
+      </a>
+    </li>
+  
+    <li class="carousel-slide" inert="">
+      <a href="#">
+        <picture>
+          <source media="(max-width:48rem)" srcset="./assets/banner/game-mo.png" width="390" height="428">
+          <img alt="단종 한국 게임, 다시 켜다. 2026년 7월 14일부터 12월 31일까지 국립중앙도서관 디지털도서관 지하 3층 작은 전시실에서 진행합니다." src="./assets/banner/game-pc.png" width="1240" height="428">
+        </picture>
+      </a>
+    </li>
+  <li class="carousel-slide is-clone" inert="">
+      <a href="#">
+        <picture>
+          <source media="(max-width:48rem)" srcset="./assets/banner/k-culture-mo.jpg" width="1625" height="1783">
+          <img alt="국립중앙도서관 실감 체험관, 해설이 있는 K-컬처. 운영 시간 10시, 13시 30분, 15시, 16시 30분. 국립중앙도서관 누리집에서 온라인 신청. 예약 문의 02-3456-6169." src="./assets/banner/k-culture-pc.jpg" width="5167" height="1783" fetchpriority="high">
+        </picture>
+      </a>
+    </li></ul>
+      </div>
+
+      <button type="button" class="carousel-arrow carousel-prev" aria-label="이전 슬라이드">
+        <i class="svg-icon ico-angle left" aria-hidden="true"></i>
+      </button>
+
+      <button type="button" class="carousel-arrow carousel-next" aria-label="다음 슬라이드">
+        <i class="svg-icon ico-angle right" aria-hidden="true"></i>
+      </button>
+    </div>
+
+  </section>
+
+  <template id="carousel-slide-template">
+    <li class="carousel-slide">
+      <a href="#">
+        <picture>
+          <source media="(max-width:48rem)">
+          <img alt="">
+        </picture>
+      </a>
+    </li>
+  </template>
+</app-carousel>
+  </main>
   <main id="main-content" tabindex="-1"></main>
 
 

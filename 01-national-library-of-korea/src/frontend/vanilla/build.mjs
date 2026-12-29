@@ -1,9 +1,17 @@
-import { mkdirSync, writeFileSync, cpSync, globSync } from "node:fs";
+import { mkdirSync, writeFileSync, cpSync, globSync, rmSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { chromium } from "playwright";
 import { build } from "esbuild";
 import { menuData } from "./data/menu.js";
 
+/* ========================================
+   Clean Build
+======================================== */
+
+rmSync("dist", { recursive: true, force: true });
+mkdirSync("dist", { recursive: true });
+
+console.log("기존 빌드 결과물 초기화 완료");
 
 /* ========================================
    JS & CSS Bundling
